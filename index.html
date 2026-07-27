@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06111f">
+<title>六艺新章｜AI孔门六艺挑战赛</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#06111f;
+  --bg2:#0a1a2f;
+  --panel:#0d2038;
+  --panel2:#112b48;
+  --cyan:#57e3ff;
+  --blue:#5b8cff;
+  --violet:#9a7cff;
+  --gold:#ffd166;
+  --green:#5ee6a8;
+  --red:#ff7b7b;
+  --text:#eef7ff;
+  --muted:#91a7bf;
+  --line:rgba(255,255,255,.10);
+}
+html,body{margin:0;min-height:100%;background:#030a12;color:var(--text);font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+body{display:flex;justify-content:center;overflow-x:hidden}
+button,input{font:inherit}
+button{cursor:pointer}
+#app{
+  width:min(100%,500px);min-height:100vh;position:relative;overflow:hidden;
+  background:
+    radial-gradient(circle at 50% -8%,rgba(87,227,255,.14),transparent 34%),
+    linear-gradient(180deg,#06111f,#0a1729 52%,#06111f);
+  box-shadow:0 0 80px rgba(0,0,0,.82)
+}
+#app:before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.20;
+  background-image:
+    radial-gradient(circle at 20% 20%,#fff 0 1px,transparent 1.3px),
+    radial-gradient(circle at 78% 64%,#fff 0 1px,transparent 1.3px);
+  background-size:28px 31px,39px 27px
+}
+.screen{display:none;min-height:100vh;padding:30px 22px 34px;position:relative;z-index:1}
+.screen.active{display:flex;flex-direction:column;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.center{align-items:center;text-align:center;justify-content:center}
+.badge{
+  color:var(--cyan);border:1px solid rgba(87,227,255,.30);padding:8px 12px;border-radius:999px;
+  font-size:11px;letter-spacing:.24em;margin-bottom:30px
+}
+.constellation{
+  width:245px;height:245px;position:relative;margin-bottom:28px;border-radius:50%;
+  background:radial-gradient(circle,rgba(87,227,255,.12),transparent 65%);
+  display:grid;place-items:center
+}
+.constellation:before,.constellation:after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(91,140,255,.28)}
+.constellation:before{inset:8px}.constellation:after{inset:42px;border-style:dashed}
+.core{
+  width:95px;height:95px;border-radius:22px;display:grid;place-items:center;
+  background:linear-gradient(145deg,#0c2c4d,#10213c);border:2px solid var(--gold);
+  color:var(--gold);font:700 53px "STKaiti","KaiTi",serif;
+  box-shadow:0 0 36px rgba(255,209,102,.18),inset 0 0 18px rgba(255,255,255,.04)
+}
+.star-node{position:absolute;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 18px "STKaiti","KaiTi",serif;background:#0b1a2d;border:1px solid rgba(87,227,255,.36);color:var(--cyan);box-shadow:0 0 18px rgba(87,227,255,.13)}
+.n1{left:99px;top:0}.n2{right:8px;top:58px}.n3{right:22px;bottom:37px}.n4{left:99px;bottom:0}.n5{left:10px;bottom:37px}.n6{left:8px;top:58px}
+h1{margin:0;font:700 42px "STKaiti","KaiTi",serif;letter-spacing:.13em}
+.subtitle{margin:10px 0 17px;color:var(--gold);font-size:17px;letter-spacing:.08em}
+.lead{margin:0 10px 23px;color:var(--muted);font-size:14px;line-height:1.85}
+.quote{width:100%;padding:16px;border-top:1px solid rgba(255,209,102,.25);border-bottom:1px solid rgba(255,209,102,.25);margin-bottom:22px}
+.quote b{display:block;font:17px serif;color:#fff0bb;margin-bottom:6px}.quote span{font-size:12px;color:var(--muted)}
+.primary,.ghost{width:100%;border:none;border-radius:13px;padding:14px 18px;font-weight:700}
+.primary{background:linear-gradient(90deg,#147f9d,#315dc7);color:#fff;box-shadow:0 12px 28px rgba(49,93,199,.24)}
+.ghost{margin-top:10px;background:transparent;border:1px solid rgba(255,255,255,.18);color:var(--text)}
+.topbar{display:grid;grid-template-columns:42px 1fr 78px;align-items:center;margin-bottom:22px}
+.topbar button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);font-size:23px}
+.topbar b{text-align:center}.topbar span{text-align:right;font-size:11px;color:var(--muted)}
+.kicker{font-size:10px;letter-spacing:.25em;color:var(--cyan);font-weight:700}
+.section-title{font:700 29px "STKaiti","KaiTi",serif;margin:8px 0 18px}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.profile{padding:17px;border-radius:15px;background:rgba(255,255,255,.035);border:1px solid var(--line);min-height:150px}
+.profile.active{border-color:var(--blue);background:rgba(91,140,255,.10);box-shadow:inset 0 0 25px rgba(91,140,255,.05)}
+.profile .icon{font-size:38px}.profile b{display:block;margin-top:6px}.profile span{display:block;font-size:12px;line-height:1.55;color:var(--muted);margin-top:7px}
+.rule-strip{padding:15px;border-left:4px solid var(--gold);background:rgba(255,255,255,.04);font-size:13px;line-height:1.75;color:#cbd8e6;margin-bottom:20px}
+.progress-wrap{margin-bottom:16px}
+.progress-head{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:6px}
+.progress-track{height:7px;background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--violet));width:0;transition:.35s}
+.score-hud{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:15px}
+.hud{padding:10px 5px;text-align:center;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px}
+.hud b,.hud span{display:block}.hud b{font-size:18px;color:var(--gold)}.hud span{font-size:9px;color:var(--muted);margin-top:3px}
+.challenge-card{padding:18px;border-radius:17px;background:rgba(255,255,255,.045);border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.22);margin-bottom:15px}
+.challenge-tag{display:inline-block;padding:5px 9px;border-radius:999px;background:rgba(87,227,255,.10);border:1px solid rgba(87,227,255,.25);font-size:10px;color:var(--cyan);letter-spacing:.15em;margin-bottom:12px}
+.challenge-card h2{font:700 27px "STKaiti","KaiTi",serif;margin:0 0 9px}.challenge-card p{font-size:13px;line-height:1.75;color:#c7d2df}
+.option-grid{display:grid;gap:10px}
+.option{padding:14px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.035);color:#fff;text-align:left}
+.option:hover{border-color:var(--cyan)}
+.option span{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:50%;background:rgba(87,227,255,.10);border:1px solid rgba(87,227,255,.25);margin-right:8px;font-size:11px}
+.sequence-bank{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
+.seq-chip{padding:10px 12px;border-radius:9px;border:1px solid rgba(91,140,255,.35);background:rgba(91,140,255,.08);color:#e8efff}
+.seq-chip.used{opacity:.28;pointer-events:none}
+.answer-line{min-height:56px;border:1px dashed rgba(87,227,255,.35);border-radius:10px;padding:10px;display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.answer-chip{padding:8px 10px;border-radius:8px;background:rgba(87,227,255,.10);border:1px solid rgba(87,227,255,.28)}
+.rhythm-pad{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.pad{aspect-ratio:1;border-radius:15px;border:1px solid var(--line);background:rgba(255,255,255,.035);color:#fff;font-size:24px}
+.pad.lit{background:rgba(87,227,255,.24);border-color:var(--cyan);box-shadow:0 0 25px rgba(87,227,255,.25)}
+.target-zone{height:150px;border-radius:14px;background:linear-gradient(90deg,#18243c,#0c182a);position:relative;overflow:hidden;margin:16px 0;border:1px solid var(--line)}
+.target-center{position:absolute;left:50%;top:0;bottom:0;width:54px;transform:translateX(-50%);background:rgba(94,230,168,.16);border-left:1px solid rgba(94,230,168,.4);border-right:1px solid rgba(94,230,168,.4)}
+.arrow-meter{position:absolute;top:50%;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:var(--gold);box-shadow:0 0 20px rgba(255,209,102,.35)}
+.lane-wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:15px 0}
+.lane{height:160px;border-radius:12px;background:linear-gradient(#162943,#0a1728);border:1px solid var(--line);position:relative;overflow:hidden}
+.lane.safe{border-color:rgba(94,230,168,.5)}
+.obstacle{position:absolute;left:50%;transform:translateX(-50%);top:20px;width:42px;height:42px;border-radius:8px;background:var(--red);display:grid;place-items:center;color:#fff}
+.cart{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;font-size:30px}
+.stroke-options{display:grid;gap:10px;margin-top:15px}
+.stroke{padding:14px;border-radius:11px;background:rgba(255,255,255,.035);border:1px solid var(--line);color:#fff;text-align:left}
+.math-box{padding:18px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--line);text-align:center;margin:14px 0}
+.math-box strong{font-size:30px;color:var(--gold)}
+.feedback{padding:18px;border-left:5px solid var(--green);background:rgba(255,255,255,.04);margin-bottom:15px}
+.feedback h3{font:700 23px "STKaiti","KaiTi",serif;margin:0 0 9px}.feedback p{font-size:13px;line-height:1.75;color:#c7d2df}
+.delta-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.delta{padding:5px 8px;border-radius:999px;border:1px solid rgba(94,230,168,.28);color:var(--green);font-size:11px}
+.result-screen{background:linear-gradient(180deg,#e9f0f4,#ccdce8);color:#1b2d3e}
+.result-screen .topbar button{color:#1b2d3e;border-color:#0002}.result-screen .topbar span{color:#65788a}
+.poster{padding:15px;background:#0b1930;border:4px solid #2b4e76;border-radius:18px;box-shadow:0 18px 45px rgba(0,0,0,.3)}
+#starCanvas{width:100%;height:auto;display:block;background:#07111f}
+.result-meta{text-align:center;margin-top:17px}.result-meta h2{font:700 31px "STKaiti","KaiTi",serif;margin:0}.result-meta p{font-size:13px;line-height:1.75;color:#5f7182}
+.six-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:15px 0}
+.six-stat{padding:10px 4px;text-align:center;background:rgba(255,255,255,.48);border:1px solid rgba(27,45,62,.12)}
+.six-stat b,.six-stat span{display:block}.six-stat b{font-size:19px}.six-stat span{font-size:9px;color:#65788a}
+.result-screen .primary{background:linear-gradient(90deg,#176f89,#315dc7)}
+.result-screen .ghost{border-color:#1b2d3e44;color:#1b2d3e}
+.modal{position:fixed;inset:0;z-index:40;background:#02070dc9;display:grid;place-items:center;padding:24px}
+.modal.hidden{display:none}.modal-card{width:min(100%,390px);background:#e5eef4;color:#1b2d3e;border:3px solid #2b4e76;padding:22px;border-radius:14px}
+.modal-card h3{font:700 26px "STKaiti","KaiTi",serif;margin:0 0 12px}.modal-card p{font-size:13px;line-height:1.75;color:#506375}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,18px);opacity:0;z-index:50;background:#0d2038;color:#fff;padding:9px 14px;border-radius:999px;font-size:12px;transition:.25s}.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="home" class="screen active center">
+    <div class="badge">AI SIX ARTS CHALLENGE</div>
+    <div class="constellation">
+      <div class="star-node n1">礼</div><div class="star-node n2">乐</div><div class="star-node n3">射</div>
+      <div class="star-node n4">御</div><div class="star-node n5">书</div><div class="star-node n6">数</div>
+      <div class="core">艺</div>
+    </div>
+    <h1>六艺新章</h1>
+    <div class="subtitle">AI孔门六艺挑战赛</div>
+    <p class="lead">完成礼、乐、射、御、书、数六项微型挑战，激活你的君子能力星图。</p>
+    <div class="quote"><b>“志于道，据于德，依于仁，游于艺。”</b><span>——《论语·述而》</span></div>
+    <button class="primary" onclick="go('select')">进入六艺训练场</button>
+    <button class="ghost" onclick="showRules()">查看玩法</button>
+  </section>
+
+  <section id="select" class="screen">
+    <div class="topbar"><button onclick="go('home')">‹</button><b>选择训练类型</b><span>01 / 08</span></div>
+    <div class="kicker">TRAINING PROFILE</div>
+    <div class="section-title">你希望以何种方式完成六艺？</div>
+    <div id="profiles" class="profile-grid"></div>
+    <div class="rule-strip">不同训练类型会改变六艺初始分数。系统将在六个关卡结束后，生成专属六艺称号与能力星图。</div>
+    <button class="primary" onclick="startGame()">开始六艺挑战</button>
+  </section>
+
+  <section id="challenge" class="screen">
+    <div class="topbar"><button onclick="confirmHome()">⌂</button><b id="challengeTop">六艺挑战</b><span id="stepNo">02 / 08</span></div>
+    <div class="progress-wrap">
+      <div class="progress-head"><span id="progressName">礼之关</span><span id="progressCount">1 / 6</span></div>
+      <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+    </div>
+    <div class="score-hud">
+      <div class="hud"><b id="totalScore">0</b><span>总分</span></div>
+      <div class="hud"><b id="combo">0</b><span>连胜</span></div>
+      <div class="hud"><b id="timeScore">100</b><span>专注</span></div>
+    </div>
+    <div id="challengeArea"></div>
+  </section>
+
+  <section id="feedback" class="screen">
+    <div class="topbar"><button onclick="go('challenge')">‹</button><b>六艺回响</b><span id="feedbackStep">02 / 08</span></div>
+    <div class="feedback">
+      <h3 id="feedbackTitle"></h3>
+      <p id="feedbackText"></p>
+      <div id="deltaRow" class="delta-row"></div>
+    </div>
+    <button class="primary" onclick="nextChallenge()">进入下一艺</button>
+  </section>
+
+  <section id="result" class="screen result-screen">
+    <div class="topbar"><button onclick="newGame()">↻</button><b>六艺星图生成</b><span>08 / 08</span></div>
+    <div class="poster"><canvas id="starCanvas" width="900" height="1160"></canvas></div>
+    <div class="result-meta"><h2 id="resultTitle"></h2><p id="resultIntro"></p></div>
+    <div id="sixStats" class="six-stats"></div>
+    <button class="primary" onclick="downloadPoster()">保存六艺星图</button>
+    <button class="ghost" onclick="newGame()">再次挑战</button>
+  </section>
+
+  <div id="rules" class="modal hidden">
+    <div class="modal-card">
+      <h3>玩法说明</h3>
+      <p>游戏包含礼、乐、射、御、书、数六个微型关卡，每关玩法均不同。</p>
+      <p>礼：按照礼序完成座次判断；乐：记忆并复现四音节奏；射：把握时机命中靶心；御：选择安全车道避开障碍；书：判断“仁”字笔顺；数：完成数列推理。</p>
+      <p>系统会综合正确率、连胜和完成情况生成六艺分数、专属称号与星图海报。</p>
+      <button class="primary" onclick="hideRules()">开始体验</button>
+    </div>
+  </div>
+
+  <div id="homeModal" class="modal hidden">
+    <div class="modal-card"><h3>返回首页？</h3><p>当前六艺挑战进度将不会保留。</p><button class="primary" onclick="returnHome()">返回首页</button><button class="ghost" onclick="hideHome()">继续挑战</button></div>
+  </div>
+  <div id="toast" class="toast"></div>
+</div>
+
+<script>
+const PROFILES=[
+ {key:"均衡修习",icon:"衡",desc:"六艺平均发展，适合全面体验。",bonus:{礼:5,乐:5,射:5,御:5,书:5,数:5}},
+ {key:"文修之士",icon:"文",desc:"更擅长礼、书与数。",bonus:{礼:10,乐:2,射:0,御:0,书:12,数:10}},
+ {key:"武修之士",icon:"武",desc:"更擅长射、御与专注。",bonus:{礼:2,乐:2,射:12,御:12,书:0,数:4}},
+ {key:"乐教之士",icon:"和",desc:"更擅长乐、礼与协同。",bonus:{礼:8,乐:12,射:2,御:2,书:4,数:2}}
+];
+const ARTS=["礼","乐","射","御","书","数"];
+let profile=PROFILES[0];
+let state={index:0,scores:{礼:50,乐:50,射:50,御:50,书:50,数:50},total:0,combo:0,focus:100,correct:0,start:Date.now(),done:false};
+let rhythmSeq=[],rhythmInput=[],rhythmAccept=false,rhythmTimer=null;
+let arrowPos=0,arrowDir=1,arrowAnim=null;
+let laneObstacles=[false,true,false];
+
+const $=s=>document.querySelector(s);
+function go(id){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));$("#"+id).classList.add("active");window.scrollTo(0,0)}
+function showRules(){$("#rules").classList.remove("hidden")}function hideRules(){$("#rules").classList.add("hidden")}
+function confirmHome(){$("#homeModal").classList.remove("hidden")}function hideHome(){$("#homeModal").classList.add("hidden")}function returnHome(){hideHome();clearTimers();go("home")}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1500)}
+function clamp(v){return Math.max(0,Math.min(100,v))}
+function renderProfiles(){
+ $("#profiles").innerHTML=PROFILES.map(p=>`<div class="profile ${p.key===profile.key?"active":""}" onclick="pickProfile('${p.key}')"><div class="icon">${p.icon}</div><b>${p.key}</b><span>${p.desc}</span></div>`).join("")
+}
+function pickProfile(k){profile=PROFILES.find(p=>p.key===k);renderProfiles()}
+function startGame(){
+ const base={礼:50,乐:50,射:50,御:50,书:50,数:50};
+ Object.keys(base).forEach(k=>base[k]+=profile.bonus[k]);
+ state={index:0,scores:base,total:0,combo:0,focus:100,correct:0,start:Date.now(),done:false};
+ go("challenge");renderChallenge()
+}
+function updateHud(){
+ $("#totalScore").textContent=state.total;$("#combo").textContent=state.combo;$("#timeScore").textContent=state.focus;
+ $("#progressCount").textContent=`${state.index+1} / 6`;$("#progressFill").style.width=`${(state.index/6)*100}%`;
+ $("#stepNo").textContent=`${state.index+2} / 08`;$("#progressName").textContent=`${ARTS[state.index]}之关`
+}
+function renderChallenge(){
+ clearTimers();updateHud();
+ const art=ARTS[state.index];
+ const area=$("#challengeArea");
+ if(art==="礼")area.innerHTML=renderLi();
+ if(art==="乐"){area.innerHTML=renderYue();setTimeout(startRhythm,300)}
+ if(art==="射"){area.innerHTML=renderShe();setTimeout(startArrow,150)}
+ if(art==="御")area.innerHTML=renderYu();
+ if(art==="书")area.innerHTML=renderShu();
+ if(art==="数")area.innerHTML=renderShuMath();
+}
+function renderLi(){
+ return `<div class="challenge-card"><div class="challenge-tag">礼 · 秩序判断</div><h2>宾主座次</h2><p>书院举行雅集，请按照“尊长优先、宾客次之、主人随后、幼者最后”的简化礼序选择正确顺序。</p></div>
+ <div class="option-grid">
+ <button class="option" onclick="answer('礼',true,18,'知礼而有序','礼不是僵硬形式，而是在关系中表达尊重与分寸。')"><span>甲</span>长者 → 宾客 → 主人 → 幼者</button>
+ <button class="option" onclick="answer('礼',false,-5,'礼序尚需观察','先理解身份和关系，再判断次序。')"><span>乙</span>主人 → 长者 → 幼者 → 宾客</button>
+ <button class="option" onclick="answer('礼',false,-5,'礼序尚需观察','礼序的核心是尊重，而非只看谁拥有空间。')"><span>丙</span>幼者 → 主人 → 宾客 → 长者</button>
+ </div>`
+}
+function renderYue(){
+ return `<div class="challenge-card"><div class="challenge-tag">乐 · 节奏记忆</div><h2>四音回响</h2><p>观察四个音垫依次发光，然后按照相同顺序点击。</p></div>
+ <div class="rhythm-pad">
+ <button class="pad" data-pad="0" onclick="tapPad(0)">钟</button>
+ <button class="pad" data-pad="1" onclick="tapPad(1)">琴</button>
+ <button class="pad" data-pad="2" onclick="tapPad(2)">鼓</button>
+ <button class="pad" data-pad="3" onclick="tapPad(3)">磬</button>
+ </div><button class="ghost" onclick="startRhythm()">重新观看节奏</button>`
+}
+function startRhythm(){
+ rhythmSeq=[];rhythmInput=[];rhythmAccept=false;
+ for(let i=0;i<4;i++)rhythmSeq.push(Math.floor(Math.random()*4));
+ let idx=0;
+ const play=()=>{
+   if(idx>=rhythmSeq.length){clearPads();rhythmAccept=true;return}
+   lightPad(rhythmSeq[idx]);idx++;rhythmTimer=setTimeout(play,600)
+ };
+ rhythmTimer=setTimeout(play,350)
+}
+function clearPads(){document.querySelectorAll(".pad").forEach(x=>x.classList.remove("lit"))}
+function lightPad(i){clearPads();const el=document.querySelector(`.pad[data-pad="${i}"]`);if(el)el.classList.add("lit");setTimeout(clearPads,330)}
+function tapPad(i){
+ if(!rhythmAccept)return;
+ rhythmInput.push(i);lightPad(i);
+ if(rhythmSeq[rhythmInput.length-1]!==i){
+   rhythmAccept=false;answer("乐",false,-5,"节奏未能呼应","乐的训练需要专注倾听与准确回应。");return
+ }
+ if(rhythmInput.length===rhythmSeq.length){
+   rhythmAccept=false;answer("乐",true,20,"四音相和","能够准确回应节奏，体现了倾听、记忆与协同。")
+ }
+}
+function renderShe(){
+ return `<div class="challenge-card"><div class="challenge-tag">射 · 时机判断</div><h2>心正而后发</h2><p>金色准星会左右移动。当它进入中央绿色区域时点击“放箭”。</p></div>
+ <div class="target-zone"><div class="target-center"></div><div id="arrowMeter" class="arrow-meter"></div></div>
+ <button class="primary" onclick="shootArrow()">放箭</button>`
+}
+function startArrow(){
+ arrowPos=6;arrowDir=1;
+ const tick=()=>{
+   arrowPos+=arrowDir*1.2;if(arrowPos>=96){arrowPos=96;arrowDir=-1}if(arrowPos<=4){arrowPos=4;arrowDir=1}
+   const el=$("#arrowMeter");if(el)el.style.left=arrowPos+"%";
+   arrowAnim=requestAnimationFrame(tick)
+ };tick()
+}
+function shootArrow(){
+ cancelAnimationFrame(arrowAnim);
+ const dist=Math.abs(arrowPos-50);
+ if(dist<=8)answer("射",true,22,"正中靶心","射艺不仅考验力量，也要求专注、节制与把握时机。");
+ else if(dist<=18)answer("射",true,14,"近于靶心","方向正确，但仍可通过稳定心态提高准确度。");
+ else answer("射",false,-4,"箭失其正","先定心，再判断；过早或过迟都会偏离目标。")
+}
+function renderYu(){
+ laneObstacles=[Math.random()<.5,Math.random()<.5,Math.random()<.5];
+ if(laneObstacles.every(x=>x))laneObstacles[Math.floor(Math.random()*3)]=false;
+ if(laneObstacles.every(x=>!x))laneObstacles[Math.floor(Math.random()*3)]=true;
+ return `<div class="challenge-card"><div class="challenge-tag">御 · 路线决策</div><h2>驾车避障</h2><p>三条道路中有障碍物。选择一条安全路线，让车队顺利通过。</p></div>
+ <div class="lane-wrap">${laneObstacles.map((o,i)=>`<button class="lane ${!o?"safe":""}" onclick="chooseLane(${i})">${o?'<div class="obstacle">石</div>':''}<div class="cart">车</div></button>`).join("")}</div>`
+}
+function chooseLane(i){
+ if(!laneObstacles[i])answer("御",true,18,"御车有方","御不仅是驾车，更是观察环境、选择路径和保持稳定。");
+ else answer("御",false,-5,"道路判断失误","行动之前需要先观察全局，而不是只看眼前速度。")
+}
+function renderShu(){
+ return `<div class="challenge-card"><div class="challenge-tag">书 · 笔顺判断</div><h2>“仁”字笔顺</h2><p>请选择“仁”字正确的基本笔顺。</p></div>
+ <div class="stroke-options">
+ <button class="stroke" onclick="answer('书',true,18,'落笔有序','“仁”的基本笔顺为：撇、竖、横、横。书写体现秩序、耐心与规范。')">甲：撇 → 竖 → 横 → 横</button>
+ <button class="stroke" onclick="answer('书',false,-5,'笔顺尚需修习','先写左侧单人旁，再完成右侧二字。')">乙：横 → 横 → 撇 → 竖</button>
+ <button class="stroke" onclick="answer('书',false,-5,'笔顺尚需修习','汉字书写通常遵循先左后右。')">丙：竖 → 撇 → 横 → 横</button>
+ </div>`
+}
+function renderShuMath(){
+ const q=Math.random()<.5?{text:"2，5，8，11，？",ans:"14",opts:["13","14","15"]}:{text:"1，2，4，7，11，？",ans:"16",opts:["15","16","17"]};
+ window.currentMath=q;
+ return `<div class="challenge-card"><div class="challenge-tag">数 · 规律推理</div><h2>数列之理</h2><p>观察数列变化，选择下一项。</p></div>
+ <div class="math-box"><strong>${q.text}</strong></div>
+ <div class="option-grid">${q.opts.map((x,i)=>`<button class="option" onclick="checkMath('${x}')"><span>${["甲","乙","丙"][i]}</span>${x}</button>`).join("")}</div>`
+}
+function checkMath(v){
+ if(v===currentMath.ans)answer("数",true,20,"数理可明","数艺训练观察、比较与推理，使复杂问题呈现清晰结构。");
+ else answer("数",false,-5,"规律尚未识得","可以比较相邻两项之间的差值，再寻找变化规律。")
+}
+function answer(art,correct,delta,title,text){
+ clearTimers();
+ state.scores[art]=clamp(state.scores[art]+delta);
+ if(correct){state.total+=100+state.combo*15;state.combo++;state.correct++}else{state.total=Math.max(0,state.total-20);state.combo=0;state.focus=Math.max(40,state.focus-8)}
+ $("#feedbackTitle").textContent=title;$("#feedbackText").textContent=text;
+ $("#deltaRow").innerHTML=`<span class="delta">${art} ${delta>0?"+":""}${delta}</span><span class="delta">总分 ${state.total}</span><span class="delta">连胜 ${state.combo}</span>`;
+ $("#feedbackStep").textContent=`${state.index+2} / 08`;$("#feedback .primary")
+ go("feedback");
+ const btn=document.querySelector("#feedback .primary");if(btn)btn.textContent=state.index===5?"生成六艺星图":"进入下一艺"
+}
+function nextChallenge(){
+ if(state.index>=5){finishGame();return}
+ state.index++;go("challenge");renderChallenge()
+}
+function clearTimers(){clearTimeout(rhythmTimer);cancelAnimationFrame(arrowAnim)}
+function getEnding(){
+ const sorted=ARTS.map(a=>[a,state.scores[a]]).sort((a,b)=>b[1]-a[1]);
+ const top=sorted[0][0];
+ const map={
+  礼:["礼序明德者","你重视秩序、尊重与关系中的分寸。"],
+  乐:["和声协作者","你善于倾听、记忆并与他人形成回应。"],
+  射:["定心致远者","你具有专注、判断与把握时机的能力。"],
+  御:["行稳驭势者","你能够观察环境、规划路线并稳定行动。"],
+  书:["文心正笔者","你重视规范、耐心与表达的清晰。"],
+  数:["明理推演者","你善于发现规律，并用逻辑理解复杂问题。"]
+ };
+ return{title:map[top][0],intro:map[top][1],top}
+}
+function finishGame(){
+ const end=getEnding();
+ $("#resultTitle").textContent=end.title;
+ $("#resultIntro").textContent=`${end.intro} 本次六艺挑战答对 ${state.correct} 项，总分 ${state.total}。`;
+ $("#sixStats").innerHTML=ARTS.map(a=>`<div class="six-stat"><b>${state.scores[a]}</b><span>${a}</span></div>`).join("");
+ go("result");setTimeout(()=>drawStarMap(end),80)
+}
+function drawStarMap(end){
+ const c=$("#starCanvas"),ctx=c.getContext("2d"),w=c.width,h=c.height;
+ ctx.fillStyle="#07111f";ctx.fillRect(0,0,w,h);
+ for(let i=0;i<100;i++){ctx.fillStyle=i%7===0?"#ffd16688":"#ffffff25";ctx.beginPath();ctx.arc((i*83)%w,(i*47)%h,1+(i%3),0,Math.PI*2);ctx.fill()}
+ ctx.fillStyle="#eef7ff";ctx.textAlign="center";ctx.font='bold 58px "KaiTi",serif';ctx.fillText("六艺新章",w/2,110);
+ ctx.fillStyle="#57e3ff";ctx.font="22px Arial";ctx.fillText("AI CONFUCIAN SIX ARTS STAR MAP",w/2,155);
+ const cx=w/2,cy=510,r=285;
+ // grids
+ ctx.strokeStyle="#ffffff1e";ctx.lineWidth=2;
+ [.25,.5,.75,1].forEach(level=>{
+   ctx.beginPath();ARTS.forEach((a,i)=>{const ang=-Math.PI/2+i*Math.PI/3,x=cx+Math.cos(ang)*r*level,y=cy+Math.sin(ang)*r*level;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath();ctx.stroke()
+ });
+ ARTS.forEach((a,i)=>{const ang=-Math.PI/2+i*Math.PI/3,x=cx+Math.cos(ang)*r,y=cy+Math.sin(ang)*r;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(x,y);ctx.stroke()});
+ const vals=ARTS.map(a=>state.scores[a]/100);
+ ctx.beginPath();ARTS.forEach((a,i)=>{const ang=-Math.PI/2+i*Math.PI/3,x=cx+Math.cos(ang)*r*vals[i],y=cy+Math.sin(ang)*r*vals[i];i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath();
+ ctx.fillStyle="rgba(87,227,255,.22)";ctx.fill();ctx.strokeStyle="#57e3ff";ctx.lineWidth=5;ctx.stroke();
+ ARTS.forEach((a,i)=>{const ang=-Math.PI/2+i*Math.PI/3,x=cx+Math.cos(ang)*(r+55),y=cy+Math.sin(ang)*(r+45);ctx.fillStyle=a===end.top?"#ffd166":"#eef7ff";ctx.font='bold 32px "KaiTi",serif';ctx.fillText(a,x,y+10)});
+ ctx.fillStyle="#ffd166";ctx.font='bold 46px "KaiTi",serif';ctx.fillText(end.title,w/2,900);
+ ctx.fillStyle="#91a7bf";ctx.font="23px serif";wrap(ctx,end.intro,w/2,955,650,34,3);
+ ctx.fillStyle="#57e3ff";ctx.font="20px Arial";ctx.fillText(`SCORE ${state.total} · CORRECT ${state.correct}/6 · PROFILE ${profile.key}`,w/2,1080);
+ ctx.fillStyle="#91a7bf";ctx.font="19px serif";ctx.fillText("志于道 · 据于德 · 依于仁 · 游于艺",w/2,1120)
+}
+function wrap(ctx,text,x,y,maxWidth,lineHeight,maxLines){
+ let line="",lines=[];for(const ch of text){const test=line+ch;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=ch}else line=test}if(line)lines.push(line);lines.slice(0,maxLines).forEach((l,i)=>ctx.fillText(l,x,y+i*lineHeight))
+}
+function downloadPoster(){const a=document.createElement("a");a.download=`六艺新章_${getEnding().title}.png`;a.href=$("#starCanvas").toDataURL("image/png");a.click();toast("六艺星图已保存")}
+function newGame(){clearTimers();go("select")}
+renderProfiles();
+</script>
+</body>
+</html>
